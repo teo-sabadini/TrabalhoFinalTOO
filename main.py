@@ -1,52 +1,97 @@
+#Jogador
 from model.jogador import Jogador
 from model.jogadorBasquete import JogadorBasquete
 from model.jogadorFutebol import JogadorFutebol
+
+#Equipe
 from model.equipe import Equipe
 from model.equipeBasquete import EquipeBasquete
 from model.equipeFutebol import EquipeFutebol
+
+#Partida
 from model.partida import Partida
 from model.partidaFutebol import PartidaFutebol
 from model.partidaBasquete import PartidaBasquete
 
-def main():
+#Estatísticas
+from model.estatistica import Estatisticas
 
-    print("===== TESTE PARTIDA FUTEBOL =====")
+from model.estatisticaEquipe import EstatisticasEquipe
+from model.estatisticaEquipeBasquete import EstatisticasEquipeBasquete
+from model.estatisticaEquipeFutebol import EstatisticasEquipeFutebol
+
+from model.estatisticaJogador import EstatisticasJogador
+from model.estatisticaJogadorBasquete import EstatisticasJogadorBasquete
+from model.estatisticasJogadorFutebol import EstatisticasJogadorFutebol
+
+def main():
+    print("===== TESTE ESTATÍSTICAS DE PARTIDA =====")
 
     gremio = EquipeFutebol("Grêmio")
     inter = EquipeFutebol("Internacional")
 
-    partida_futebol = PartidaFutebol(gremio, inter)
+    partida = PartidaFutebol(gremio, inter)
+    partida.registrar_resultado(3, 1)
 
-    partida_futebol.registrar_resultado(2, 2)
+    estatisticas_gremio = EstatisticasEquipeFutebol(
+        gremio, 3, 58, 14, 12, 2, 0
+    )
 
-    print(partida_futebol)
+    estatisticas_inter = EstatisticasEquipeFutebol(
+        inter, 1, 42, 8, 16, 3, 1
+    )
 
-    print("Vencedor:", partida_futebol.vencedor())
-    print("Perdedor:", partida_futebol.perdedor())
+    print("\n", partida)
 
+    print("\n--- ESTATÍSTICAS DO GRÊMIO ---")
+    print(estatisticas_gremio.mostrar_estatisticas())
 
-    print("\n===== TESTE PARTIDA BASQUETE =====")
-
-    lakers = EquipeBasquete("Los Angeles Lakers")
-    bulls = EquipeBasquete("Chicago Bulls")
-
-    partida_basquete = PartidaBasquete(lakers, bulls)
-
-    try:
-        partida_basquete.registrar_resultado(100, 100)
-    except ValueError as erro:
-        print("Erro:", erro)
-
-    partida_basquete.registrar_resultado(112, 108)
-
-    print(partida_basquete)
-
-    print("Vencedor:", partida_basquete.vencedor().nome)
-    print("Perdedor:", partida_basquete.perdedor().nome)
+    print("\n--- ESTATÍSTICAS DO INTERNACIONAL ---")
+    print(estatisticas_inter.mostrar_estatisticas())
 
 
 if __name__ == "__main__":
     main()
+
+# def main():
+
+#     print("===== TESTE PARTIDA FUTEBOL =====")
+
+#     gremio = EquipeFutebol("Grêmio")
+#     inter = EquipeFutebol("Internacional")
+
+#     partida_futebol = PartidaFutebol(gremio, inter)
+
+#     partida_futebol.registrar_resultado(2, 2)
+
+#     print(partida_futebol)
+
+#     print("Vencedor:", partida_futebol.vencedor())
+#     print("Perdedor:", partida_futebol.perdedor())
+
+
+#     print("\n===== TESTE PARTIDA BASQUETE =====")
+
+#     lakers = EquipeBasquete("Los Angeles Lakers")
+#     bulls = EquipeBasquete("Chicago Bulls")
+
+#     partida_basquete = PartidaBasquete(lakers, bulls)
+
+#     try:
+#         partida_basquete.registrar_resultado(100, 100)
+#     except ValueError as erro:
+#         print("Erro:", erro)
+
+#     partida_basquete.registrar_resultado(112, 108)
+
+#     print(partida_basquete)
+
+#     print("Vencedor:", partida_basquete.vencedor().nome)
+#     print("Perdedor:", partida_basquete.perdedor().nome)
+
+
+# if __name__ == "__main__":
+#     main()
 
 # def main():
 #     equipe1 = EquipeFutebol("Grêmio")
