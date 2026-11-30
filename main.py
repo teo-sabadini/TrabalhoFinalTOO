@@ -24,34 +24,77 @@ from model.estatisticaJogador import EstatisticasJogador
 from model.estatisticaJogadorBasquete import EstatisticasJogadorBasquete
 from model.estatisticasJogadorFutebol import EstatisticasJogadorFutebol
 
-def main():
-    print("===== TESTE ESTATÍSTICAS DE PARTIDA =====")
+#Campeonatos
+from model.campeonatos import Campeonato
 
+def main():
     gremio = EquipeFutebol("Grêmio")
     inter = EquipeFutebol("Internacional")
 
+    campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
+
+    print("===== CADASTRANDO EQUIPES =====")
+
+    campeonato.adicionar_equipe(gremio)
+    campeonato.adicionar_equipe(inter)
+
+    campeonato.listar_equipes()
+
+    print("\n===== CADASTRANDO PARTIDA =====")
+
     partida = PartidaFutebol(gremio, inter)
+    campeonato.adicionar_partida(partida)
+
+    campeonato.listar_partidas()
+
+    print("\n===== INICIANDO CAMPEONATO =====")
+
+    campeonato.iniciar_campeonato()
+    print("Status:", campeonato.status)
+
+    print("\n===== REGISTRANDO RESULTADO =====")
+
     partida.registrar_resultado(3, 1)
+    print(partida)
+    print("Vencedor:", partida.vencedor().nome)
 
-    estatisticas_gremio = EstatisticasEquipeFutebol(
-        gremio, 3, 58, 14, 12, 2, 0
-    )
+    print("\n===== ENCERRANDO CAMPEONATO =====")
 
-    estatisticas_inter = EstatisticasEquipeFutebol(
-        inter, 1, 42, 8, 16, 3, 1
-    )
-
-    print("\n", partida)
-
-    print("\n--- ESTATÍSTICAS DO GRÊMIO ---")
-    print(estatisticas_gremio.mostrar_estatisticas())
-
-    print("\n--- ESTATÍSTICAS DO INTERNACIONAL ---")
-    print(estatisticas_inter.mostrar_estatisticas())
+    campeonato.encerrar_campeonato()
+    print("Status:", campeonato.status)
 
 
 if __name__ == "__main__":
     main()
+
+# def main():
+#     print("===== TESTE ESTATÍSTICAS DE PARTIDA =====")
+
+#     gremio = EquipeFutebol("Grêmio")
+#     inter = EquipeFutebol("Internacional")
+
+#     partida = PartidaFutebol(gremio, inter)
+#     partida.registrar_resultado(3, 1)
+
+#     estatisticas_gremio = EstatisticasEquipeFutebol(
+#         gremio, 3, 58, 14, 12, 2, 0
+#     )
+
+#     estatisticas_inter = EstatisticasEquipeFutebol(
+#         inter, 1, 42, 8, 16, 3, 1
+#     )
+
+#     print("\n", partida)
+
+#     print("\n--- ESTATÍSTICAS DO GRÊMIO ---")
+#     print(estatisticas_gremio.mostrar_estatisticas())
+
+#     print("\n--- ESTATÍSTICAS DO INTERNACIONAL ---")
+#     print(estatisticas_inter.mostrar_estatisticas())
+
+
+# if __name__ == "__main__":
+#     main()
 
 # def main():
 
