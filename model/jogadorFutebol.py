@@ -1,6 +1,6 @@
 from model.jogador import Jogador
 
-class JogadorFutebol(Jogador):
+class Jogador(Jogador):
 
     def __init__(self, nome, numero, posicao, peDominante, peso):
         super().__init__(nome, numero, posicao)
