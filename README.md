@@ -11,7 +11,7 @@ Nesse projeto utilizei o chat GPT, modelo GPT-6, da OpenAI para ajudar a desenvo
 ---
 
 # Dificuldades encontradas
-Durante o projeto encontrei algumas dificuldades, como a quantidade de classes aumentando cada vez que o código fica mais específico, acaba fazendo com que eu fosse me perdendo em algumas partes do meu próprio código, a ponto de repetir o nome de uma classe e só fuio perceber tempos dps qnd fui testar no main; outra dificuldade que eu encontrei foi lembrar de mais conceitos importantes do tema que era relevante adicionar, o que fazia com que tivesse que mudar coisas que eu já tinha definido.
+Durante o projeto encontrei algumas dificuldades, como a quantidade de classes aumentando cada vez que o código fica mais específico, deixando o código difícil de entender, a ponto de repetir o nome de uma classe e perceber após certo tempo; além disso, outra dificuldade encontrada era lembrar de  conceitos importantes sobre o tema que era relevante adicionar ao projeto, o que fazia com que tivesse que mudar coisas que eu já havia definido.
 
 ---
 
