@@ -31,40 +31,209 @@ from model.campeonatos import Campeonato
 from model.classificacao import Classificacao
 from model.classificacaoFutebol import ClassificacaoFutebol
 from model.classificacaoBasquete import ClassificacaoBasquete
-from model.classificacaoFuteboolPontosCorridos import ClassificacaoPontosCorridos
+from model.classificacaoPontosCorridos import ClassificacaoPontosCorridos
+from model.classificacaFaseGrupos import ClassificacaoFaseGrupos
 
+def testar_futebol():
 
-def testar_grupos():
+    print("\n========== FASE DE GRUPOS - FUTEBOL ==========")
+
     campeonato = Campeonato("Copa do Brasil", "Futebol", "Fase de Grupos")
 
     gremio = EquipeFutebol("Grêmio")
     flamengo = EquipeFutebol("Flamengo")
+    santos = EquipeFutebol("Santos")
+    bahia = EquipeFutebol("Bahia")
+
     palmeiras = EquipeFutebol("Palmeiras")
     internacional = EquipeFutebol("Internacional")
+    corinthians = EquipeFutebol("Corinthians")
+    sao_paulo = EquipeFutebol("São Paulo")
 
     campeonato.adicionar_equipe(gremio)
     campeonato.adicionar_equipe(flamengo)
+    campeonato.adicionar_equipe(santos)
+    campeonato.adicionar_equipe(bahia)
+
     campeonato.adicionar_equipe(palmeiras)
     campeonato.adicionar_equipe(internacional)
+    campeonato.adicionar_equipe(corinthians)
+    campeonato.adicionar_equipe(sao_paulo)
 
     campeonato.criar_grupo("Grupo A")
     campeonato.criar_grupo("Grupo B")
 
     campeonato.adicionar_equipe_grupo("Grupo A", gremio)
     campeonato.adicionar_equipe_grupo("Grupo A", flamengo)
+    campeonato.adicionar_equipe_grupo("Grupo A", santos)
+    campeonato.adicionar_equipe_grupo("Grupo A", bahia)
 
     campeonato.adicionar_equipe_grupo("Grupo B", palmeiras)
     campeonato.adicionar_equipe_grupo("Grupo B", internacional)
+    campeonato.adicionar_equipe_grupo("Grupo B", corinthians)
+    campeonato.adicionar_equipe_grupo("Grupo B", sao_paulo)
 
-    campeonato.listar_grupos()
+    partida1 = PartidaFutebol(gremio, flamengo)
+    partida2 = PartidaFutebol(santos, bahia)
+    partida3 = PartidaFutebol(gremio, santos)
+    partida4 = PartidaFutebol(flamengo, bahia)
+    partida5 = PartidaFutebol(palmeiras, internacional)
+    partida6 = PartidaFutebol(corinthians, sao_paulo)
+    partida7 = PartidaFutebol(palmeiras, corinthians)
+    partida8 = PartidaFutebol(internacional, sao_paulo)
+
+    campeonato.adicionar_partida(partida1)
+    campeonato.adicionar_partida(partida2)
+    campeonato.adicionar_partida(partida3)
+    campeonato.adicionar_partida(partida4)
+    campeonato.adicionar_partida(partida5)
+    campeonato.adicionar_partida(partida6)
+    campeonato.adicionar_partida(partida7)
+    campeonato.adicionar_partida(partida8)
+
+    partida1.registrar_resultado(2, 1)
+    partida2.registrar_resultado(1, 1)
+    partida3.registrar_resultado(3, 0)
+    partida4.registrar_resultado(2, 0)
+
+    partida5.registrar_resultado(2, 0)
+    partida6.registrar_resultado(1, 2)
+    partida7.registrar_resultado(3, 1)
+    partida8.registrar_resultado(2, 0)
+
+    classificacao = ClassificacaoFaseGrupos(campeonato, 2)
+
+    classificacao.mostrar_classificacao()
+
+    print("\nEQUIPES CLASSIFICADAS:")
+
+    for nome_grupo in classificacao.classificados:
+        print(nome_grupo)
+
+        for equipe in classificacao.classificados[nome_grupo]:
+            print(equipe.nome)
+
+
+def testar_basquete():
+
+    print("\n========== FASE DE GRUPOS - BASQUETE ==========")
+
+    campeonato = Campeonato("Torneio de Basquete", "Basquete", "Fase de Grupos")
+
+    lakers = EquipeBasquete("Lakers")
+    bulls = EquipeBasquete("Bulls")
+    celtics = EquipeBasquete("Celtics")
+    warriors = EquipeBasquete("Warriors")
+
+    heat = EquipeBasquete("Heat")
+    suns = EquipeBasquete("Suns")
+    bucks = EquipeBasquete("Bucks")
+    nuggets = EquipeBasquete("Nuggets")
+
+    campeonato.adicionar_equipe(lakers)
+    campeonato.adicionar_equipe(bulls)
+    campeonato.adicionar_equipe(celtics)
+    campeonato.adicionar_equipe(warriors)
+
+    campeonato.adicionar_equipe(heat)
+    campeonato.adicionar_equipe(suns)
+    campeonato.adicionar_equipe(bucks)
+    campeonato.adicionar_equipe(nuggets)
+
+    campeonato.criar_grupo("Grupo A")
+    campeonato.criar_grupo("Grupo B")
+
+    campeonato.adicionar_equipe_grupo("Grupo A", lakers)
+    campeonato.adicionar_equipe_grupo("Grupo A", bulls)
+    campeonato.adicionar_equipe_grupo("Grupo A", celtics)
+    campeonato.adicionar_equipe_grupo("Grupo A", warriors)
+
+    campeonato.adicionar_equipe_grupo("Grupo B", heat)
+    campeonato.adicionar_equipe_grupo("Grupo B", suns)
+    campeonato.adicionar_equipe_grupo("Grupo B", bucks)
+    campeonato.adicionar_equipe_grupo("Grupo B", nuggets)
+
+    partida1 = PartidaBasquete(lakers, bulls)
+    partida2 = PartidaBasquete(celtics, warriors)
+    partida3 = PartidaBasquete(lakers, celtics)
+    partida4 = PartidaBasquete(bulls, warriors)
+
+    partida5 = PartidaBasquete(heat, suns)
+    partida6 = PartidaBasquete(bucks, nuggets)
+    partida7 = PartidaBasquete(heat, bucks)
+    partida8 = PartidaBasquete(suns, nuggets)
+
+    campeonato.adicionar_partida(partida1)
+    campeonato.adicionar_partida(partida2)
+    campeonato.adicionar_partida(partida3)
+    campeonato.adicionar_partida(partida4)
+    campeonato.adicionar_partida(partida5)
+    campeonato.adicionar_partida(partida6)
+    campeonato.adicionar_partida(partida7)
+    campeonato.adicionar_partida(partida8)
+
+    partida1.registrar_resultado(112, 105)
+    partida2.registrar_resultado(98, 110)
+    partida3.registrar_resultado(120, 115)
+    partida4.registrar_resultado(101, 95)
+
+    partida5.registrar_resultado(110, 100)
+    partida6.registrar_resultado(105, 99)
+    partida7.registrar_resultado(108, 112)
+    partida8.registrar_resultado(115, 100)
+
+    classificacao = ClassificacaoFaseGrupos(campeonato, 2)
+
+    classificacao.mostrar_classificacao()
+
+    print("\nEQUIPES CLASSIFICADAS:")
+
+    for nome_grupo in classificacao.classificados:
+        print(nome_grupo)
+
+        for equipe in classificacao.classificados[nome_grupo]:
+            print(equipe.nome)
 
 
 def main():
-    testar_grupos()
+    testar_futebol()
+    testar_basquete()
 
 
 if __name__ == "__main__":
     main()
+
+# def testar_grupos():
+#     campeonato = Campeonato("Copa do Brasil", "Futebol", "Fase de Grupos")
+
+#     gremio = EquipeFutebol("Grêmio")
+#     flamengo = EquipeFutebol("Flamengo")
+#     palmeiras = EquipeFutebol("Palmeiras")
+#     internacional = EquipeFutebol("Internacional")
+
+#     campeonato.adicionar_equipe(gremio)
+#     campeonato.adicionar_equipe(flamengo)
+#     campeonato.adicionar_equipe(palmeiras)
+#     campeonato.adicionar_equipe(internacional)
+
+#     campeonato.criar_grupo("Grupo A")
+#     campeonato.criar_grupo("Grupo B")
+
+#     campeonato.adicionar_equipe_grupo("Grupo A", gremio)
+#     campeonato.adicionar_equipe_grupo("Grupo A", flamengo)
+
+#     campeonato.adicionar_equipe_grupo("Grupo B", palmeiras)
+#     campeonato.adicionar_equipe_grupo("Grupo B", internacional)
+
+#     campeonato.listar_grupos()
+
+
+# def main():
+#     testar_grupos()
+
+
+# if __name__ == "__main__":
+#     main()
 # def testar_futebol():
 
 #     print("\n========== TESTE CAMPEONATO DE FUTEBOL ==========")

@@ -38,8 +38,8 @@ class Campeonato:
        return self._status
    
     @property
-    def grupo(self):
-       return self._grupos
+    def grupos(self):
+       return self._grupos.copy()
    
        
     def adicionar_equipe(self, equipe):
@@ -153,7 +153,7 @@ class Campeonato:
         
     def listar_grupos(self):
         for nome_grupo in self._grupos:
-            print("\n", nome_grupo)
+            print(nome_grupo)
             print("--------------------")
 
             for equipe in self._grupos[nome_grupo]:
