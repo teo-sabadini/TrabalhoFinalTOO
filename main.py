@@ -27,45 +27,163 @@ from model.estatisticasJogadorFutebol import EstatisticasJogadorFutebol
 #Campeonatos
 from model.campeonatos import Campeonato
 
-def main():
+#Classificação
+from model.classificacao import Classificacao
+from model.classificacaoFutebol import ClassificacaoFutebol
+from model.classificacaoBasquete import ClassificacaoBasquete
+from model.classificacaoFuteboolPontosCorridos import ClassificacaoPontosCorridos
+
+
+def testar_grupos():
+    campeonato = Campeonato("Copa do Brasil", "Futebol", "Fase de Grupos")
+
     gremio = EquipeFutebol("Grêmio")
-    inter = EquipeFutebol("Internacional")
-
-    campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
-
-    print("===== CADASTRANDO EQUIPES =====")
+    flamengo = EquipeFutebol("Flamengo")
+    palmeiras = EquipeFutebol("Palmeiras")
+    internacional = EquipeFutebol("Internacional")
 
     campeonato.adicionar_equipe(gremio)
-    campeonato.adicionar_equipe(inter)
+    campeonato.adicionar_equipe(flamengo)
+    campeonato.adicionar_equipe(palmeiras)
+    campeonato.adicionar_equipe(internacional)
 
-    campeonato.listar_equipes()
+    campeonato.criar_grupo("Grupo A")
+    campeonato.criar_grupo("Grupo B")
 
-    print("\n===== CADASTRANDO PARTIDA =====")
+    campeonato.adicionar_equipe_grupo("Grupo A", gremio)
+    campeonato.adicionar_equipe_grupo("Grupo A", flamengo)
 
-    partida = PartidaFutebol(gremio, inter)
-    campeonato.adicionar_partida(partida)
+    campeonato.adicionar_equipe_grupo("Grupo B", palmeiras)
+    campeonato.adicionar_equipe_grupo("Grupo B", internacional)
 
-    campeonato.listar_partidas()
+    campeonato.listar_grupos()
 
-    print("\n===== INICIANDO CAMPEONATO =====")
 
-    campeonato.iniciar_campeonato()
-    print("Status:", campeonato.status)
-
-    print("\n===== REGISTRANDO RESULTADO =====")
-
-    partida.registrar_resultado(3, 1)
-    print(partida)
-    print("Vencedor:", partida.vencedor().nome)
-
-    print("\n===== ENCERRANDO CAMPEONATO =====")
-
-    campeonato.encerrar_campeonato()
-    print("Status:", campeonato.status)
+def main():
+    testar_grupos()
 
 
 if __name__ == "__main__":
     main()
+# def testar_futebol():
+
+#     print("\n========== TESTE CAMPEONATO DE FUTEBOL ==========")
+
+#     campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
+
+#     gremio = EquipeFutebol("Grêmio")
+#     internacional = EquipeFutebol("Internacional")
+#     flamengo = EquipeFutebol("Flamengo")
+#     palmeiras = EquipeFutebol("Palmeiras")
+
+#     campeonato.adicionar_equipe(gremio)
+#     campeonato.adicionar_equipe(internacional)
+#     campeonato.adicionar_equipe(flamengo)
+#     campeonato.adicionar_equipe(palmeiras)
+
+#     partida1 = PartidaFutebol(gremio, internacional)
+#     partida2 = PartidaFutebol(flamengo, palmeiras)
+#     partida3 = PartidaFutebol(gremio, flamengo)
+#     partida4 = PartidaFutebol(internacional, palmeiras)
+
+#     campeonato.adicionar_partida(partida1)
+#     campeonato.adicionar_partida(partida2)
+#     campeonato.adicionar_partida(partida3)
+#     campeonato.adicionar_partida(partida4)
+
+#     partida1.registrar_resultado(3, 1)
+#     partida2.registrar_resultado(2, 2)
+#     partida3.registrar_resultado(1, 2)
+#     partida4.registrar_resultado(0, 1)
+
+#     classificacao = ClassificacaoFutebol(campeonato)
+
+#     classificacao.mostrar_classificacao()
+
+
+# def testar_basquete():
+
+#     print("\n========== TESTE CAMPEONATO DE BASQUETE ==========")
+
+#     campeonato = Campeonato("NBA", "Basquete", "Temporada Regular")
+
+#     lakers = EquipeBasquete("Los Angeles Lakers")
+#     bulls = EquipeBasquete("Chicago Bulls")
+#     celtics = EquipeBasquete("Boston Celtics")
+#     warriors = EquipeBasquete("Golden State Warriors")
+
+#     campeonato.adicionar_equipe(lakers)
+#     campeonato.adicionar_equipe(bulls)
+#     campeonato.adicionar_equipe(celtics)
+#     campeonato.adicionar_equipe(warriors)
+
+#     partida1 = PartidaBasquete(lakers, bulls)
+#     partida2 = PartidaBasquete(celtics, warriors)
+#     partida3 = PartidaBasquete(lakers, celtics)
+#     partida4 = PartidaBasquete(bulls, warriors)
+
+#     campeonato.adicionar_partida(partida1)
+#     campeonato.adicionar_partida(partida2)
+#     campeonato.adicionar_partida(partida3)
+#     campeonato.adicionar_partida(partida4)
+
+#     partida1.registrar_resultado(112, 105)
+#     partida2.registrar_resultado(98, 110)
+#     partida3.registrar_resultado(120, 115)
+#     partida4.registrar_resultado(101, 95)
+
+#     classificacao = ClassificacaoBasquete(campeonato)
+
+#     classificacao.mostrar_classificacao()
+
+
+# def main():
+#     testar_futebol()
+#     testar_basquete()
+
+
+# if __name__ == "__main__":
+#     main()
+    
+# def main():
+#     gremio = EquipeFutebol("Grêmio")
+#     inter = EquipeFutebol("Internacional")
+
+#     campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
+
+#     print("===== CADASTRANDO EQUIPES =====")
+
+#     campeonato.adicionar_equipe(gremio)
+#     campeonato.adicionar_equipe(inter)
+
+#     campeonato.listar_equipes()
+
+#     print("\n===== CADASTRANDO PARTIDA =====")
+
+#     partida = PartidaFutebol(gremio, inter)
+#     campeonato.adicionar_partida(partida)
+
+#     campeonato.listar_partidas()
+
+#     print("\n===== INICIANDO CAMPEONATO =====")
+
+#     campeonato.iniciar_campeonato()
+#     print("Status:", campeonato.status)
+
+#     print("\n===== REGISTRANDO RESULTADO =====")
+
+#     partida.registrar_resultado(3, 1)
+#     print(partida)
+#     print("Vencedor:", partida.vencedor().nome)
+
+#     print("\n===== ENCERRANDO CAMPEONATO =====")
+
+#     campeonato.encerrar_campeonato()
+#     print("Status:", campeonato.status)
+
+
+# if __name__ == "__main__":
+#     main()
 
 # def main():
 #     print("===== TESTE ESTATÍSTICAS DE PARTIDA =====")

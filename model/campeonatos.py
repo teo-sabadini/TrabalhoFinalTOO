@@ -10,6 +10,7 @@ class Campeonato:
         self._formato = formato
         self._equipes = []
         self._partidas = []
+        self._grupos = {}
         self._status = "Campeonato não iniciado"
         
     @property
@@ -35,7 +36,12 @@ class Campeonato:
     @property
     def status(self):
        return self._status
-    
+   
+    @property
+    def grupo(self):
+       return self._grupos
+   
+       
     def adicionar_equipe(self, equipe):
         if self.modalidade == "Futebol":
             if not isinstance(equipe, EquipeFutebol):
@@ -74,6 +80,9 @@ class Campeonato:
         elif self.modalidade == "Basquete":
             if not isinstance(partida, PartidaBasquete):
                 raise TypeError("Este campeonato aceita somente partidas de basquete.")
+            
+        else:
+            raise ValueError("Modalidade não encontrada.")
         
         if self._status != "Campeonato não iniciado":
             raise ValueError("Não é possível adicionar partidas após o início.")
@@ -123,6 +132,32 @@ class Campeonato:
 
         for partida in self._partidas:
             print(partida)
+            
+    def criar_grupo(self, nome):
+        if nome in self._grupos:
+            raise ValueError("Este grupo já existe")
+        
+        self._grupos[nome] = []
+        
+    def adicionar_equipe_grupo(self, nome_grupo, equipe):
+        if nome_grupo not in self._grupos:
+            raise ValueError("Grupo não encontrado.")
+
+        if equipe not in self._equipes:
+            raise ValueError("Equipe não cadastrada no campeonato.")
+
+        if equipe in self._grupos[nome_grupo]:
+            raise ValueError("Equipe já cadastrada neste grupo.")
+
+        self._grupos[nome_grupo].append(equipe)
+        
+    def listar_grupos(self):
+        for nome_grupo in self._grupos:
+            print("\n", nome_grupo)
+            print("--------------------")
+
+            for equipe in self._grupos[nome_grupo]:
+                print(equipe.nome)
             
     def __str__(self):
         return (
