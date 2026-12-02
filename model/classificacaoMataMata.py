@@ -1,4 +1,4 @@
-from model.partidaFutebol import PartidaFutebol
+
 from model.classificacao import Classificacao
 
 
@@ -28,74 +28,136 @@ class ClassificacaoMataMata(Classificacao):
     def campeao(self):
         return self._campeao
 
-    def iniciar_mata_mata(self):
-        if self.campeonato.status == "Campeonato não iniciado":
-            raise ValueError("O campeonato precisa ser iniciado.")
+    @property
+    def finalizado(self):
+        return self._campeao is not None
 
-        equipes = self.campeonato.equipes.copy()
+    def iniciar_mata_mata(self, classificados=None):
+        if self._fase_atual != 0:
+            raise ValueError("O mata-mata já foi iniciado.")
 
-        if len(equipes) < 2:
-            raise ValueError("São necessárias pelo menos duas equipes.")
-
-        self._confrontos = []
-        self._classificados = []
-        self._eliminados = []
-        self._campeao = None
-        self._fase_atual = 1
-
-        quantidade_equipes = len(equipes)
-        quantidade_confrontos = quantidade_equipes // 2
-
-        avancos_automaticos = []
-
-        if quantidade_equipes % 2 != 0:
-            avancos_automaticos.append(equipes.pop())
+        if self.campeonato.status != "Campeonato em andamento":
+            raise ValueError("O campeonato precisa estar em andamento.")
 
         confrontos = []
+        avancos_automaticos = []
 
-        for i in range(quantidade_confrontos):
-            equipe1 = equipes.pop(0)
-            equipe2 = equipes.pop(0)
+        if classificados is not None:
+            grupos = []
 
-            confrontos.append({
-                "equipe1": equipe1,
-                "equipe2": equipe2,
-                "vencedor": None
-            })
+            if not classificados:
+                raise ValueError("Não existem classificados.")
+
+            for nome_grupo in classificados:
+                grupos.append(nome_grupo)
+
+            if len(grupos) % 2 != 0:
+                raise ValueError("A quantidade de grupos precisa ser par.")
+
+            participantes = []
+
+            for nome_grupo in grupos:
+                for equipe in classificados[nome_grupo]:
+                    if equipe not in self.campeonato.equipes:
+                        raise ValueError("Equipe não cadastrada no campeonato.")
+
+                    if equipe in participantes:
+                        raise ValueError("Equipe classificada mais de uma vez.")
+
+                    participantes.append(equipe)
+
+            for i in range(0, len(grupos), 2):
+                grupo_a = classificados[grupos[i]]
+                grupo_b = classificados[grupos[i + 1]]
+
+                if not grupo_a or not grupo_b:
+                    raise ValueError("Os grupos precisam ter classificados.")
+
+                if len(grupo_a) != len(grupo_b):
+                    raise ValueError("Os grupos precisam ter a mesma quantidade de classificados.")
+
+                for j in range(len(grupo_a)):
+                    confrontos.append({
+                        "equipe1": grupo_a[j],
+                        "equipe2": grupo_b[len(grupo_b) - 1 - j],
+                        "vencedor": None
+                    })
+
+        else:
+            equipes = self.campeonato.equipes.copy()
+
+            if len(equipes) < 2:
+                raise ValueError("São necessárias pelo menos duas equipes.")
+
+            if len(equipes) % 2 != 0:
+                avancos_automaticos.append(equipes.pop())
+
+            quantidade_confrontos = len(equipes) // 2
+
+            for i in range(quantidade_confrontos):
+                equipe1 = equipes.pop(0)
+                equipe2 = equipes.pop(0)
+
+                confrontos.append({
+                    "equipe1": equipe1,
+                    "equipe2": equipe2,
+                    "vencedor": None
+                })
 
         self._confrontos.append(confrontos)
         self._classificados = avancos_automaticos.copy()
+        self._fase_atual = 1
 
-    def registrar_vencedor(self, equipe):
+    def registrar_vencedor(self, partida):
         if self._fase_atual == 0:
             raise ValueError("O mata-mata ainda não foi iniciado.")
+
+        if self.finalizado:
+            raise ValueError("O mata-mata já foi encerrado.")
+
+        if partida.resultado is None:
+            raise ValueError("A partida ainda não possui resultado.")
 
         confrontos = self._confrontos[self._fase_atual - 1]
 
         for confronto in confrontos:
-            if confronto["vencedor"] is not None:
-                if equipe == confronto["equipe1"] or equipe == confronto["equipe2"]:
+            equipes_correspondem = (
+                partida.equipe1 == confronto["equipe1"] and
+                partida.equipe2 == confronto["equipe2"]
+            ) or (
+                partida.equipe1 == confronto["equipe2"] and
+                partida.equipe2 == confronto["equipe1"]
+            )
+
+            if equipes_correspondem:
+                if confronto["vencedor"] is not None:
                     raise ValueError("Este confronto já possui vencedor.")
 
-            if equipe == confronto["equipe1"] or equipe == confronto["equipe2"]:
-                if equipe not in [confronto["equipe1"], confronto["equipe2"]]:
-                    raise ValueError("Equipe não participa deste confronto.")
+                vencedor = partida.vencedor()
 
-                confronto["vencedor"] = equipe
+                if vencedor is None:
+                    raise ValueError("A partida não pode terminar empatada no mata-mata.")
 
-                if equipe == confronto["equipe1"]:
-                    self._eliminados.append(confronto["equipe2"])
+                confronto["vencedor"] = vencedor
+
+                if vencedor == confronto["equipe1"]:
+                    eliminado = confronto["equipe2"]
                 else:
-                    self._eliminados.append(confronto["equipe1"])
+                    eliminado = confronto["equipe1"]
 
-                self._classificados.append(equipe)
-                return
+                self._eliminados.append(eliminado)
+                self._classificados.append(vencedor)
 
-        raise ValueError("Equipe não encontrada nos confrontos atuais.")
+                return vencedor
+
+        raise ValueError("A partida não corresponde a nenhum confronto atual.")
 
     def avancar_fase(self):
         if self._fase_atual == 0:
             raise ValueError("O mata-mata ainda não foi iniciado.")
+
+        if self.finalizado:
+            raise ValueError("O mata-mata já foi encerrado.")
 
         confrontos = self._confrontos[self._fase_atual - 1]
 
@@ -105,6 +167,9 @@ class ClassificacaoMataMata(Classificacao):
 
         equipes = self._classificados.copy()
 
+        if not equipes:
+            raise ValueError("Não existem equipes classificadas.")
+
         if len(equipes) == 1:
             self._campeao = equipes[0]
             return
@@ -112,15 +177,27 @@ class ClassificacaoMataMata(Classificacao):
         self._classificados = []
         novos_confrontos = []
 
-        for i in range(0, len(equipes) - 1, 2):
+        if len(equipes) % 2 != 0:
+            self._classificados.append(equipes.pop())
+
+        quantidade_confrontos = len(equipes) // 2
+
+        for i in range(quantidade_confrontos):
+            equipe1 = equipes.pop(0)
+            equipe2 = equipes.pop(0)
+
             novos_confrontos.append({
-                "equipe1": equipes[i],
-                "equipe2": equipes[i + 1],
+                "equipe1": equipe1,
+                "equipe2": equipe2,
                 "vencedor": None
             })
 
-        if len(equipes) % 2 != 0:
-            self._classificados.append(equipes[-1])
+        if novos_confrontos:
+            self._confrontos.append(novos_confrontos)
+            self._fase_atual += 1
 
-        self._confrontos.append(novos_confrontos)
-        self._fase_atual += 1
+        elif len(self._classificados) == 1:
+            self._campeao = self._classificados[0]
+
+        else:
+            raise ValueError("Não foi possível definir o campeão.")

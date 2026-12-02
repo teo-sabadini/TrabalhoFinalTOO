@@ -1,17 +1,29 @@
+#Equipe
 from model.equipeFutebol import EquipeFutebol
 from model.equipeBasquete import EquipeBasquete
+
+#Partida
 from model.partidaFutebol import PartidaFutebol
 from model.partidaBasquete import PartidaBasquete
 
+#Classificação
+from model.classificacaoFutebol import ClassificacaoFutebol
+from model.classificacaoBasquete import ClassificacaoBasquete
+from model.classificacaoPontosCorridos import ClassificacaoPontosCorridos
+from model.classificacaFaseGrupos import ClassificacaoFaseGrupos
+from model.classificacaoMataMata import ClassificacaoMataMata
+
 class Campeonato:
-    def __init__(self, nome, modalidade, formato):
+    def __init__(self, nome, modalidade, formato, quantidade_classificados=2):
         self._nome = nome
         self._modalidade = modalidade
         self._formato = formato
+        self._quantidade_classificados = quantidade_classificados
         self._equipes = []
         self._partidas = []
         self._grupos = {}
         self._status = "Campeonato não iniciado"
+        self._classificacao = None
         
     @property
     def nome(self):
@@ -40,6 +52,14 @@ class Campeonato:
     @property
     def grupos(self):
        return self._grupos.copy()
+   
+    @property
+    def classificacao(self):
+        return self._classificacao
+    
+    @property
+    def quantidade_classificados(self):
+        return self._quantidade_classificados
    
        
     def adicionar_equipe(self, equipe):
@@ -95,18 +115,6 @@ class Campeonato:
 
         self._partidas.append(partida)
         
-    def iniciar_campeonato(self):
-        if self._status != "Campeonato não iniciado":
-            raise ValueError("O campeonato já foi iniciado.")
-
-        if len(self._equipes) < 2:
-            raise ValueError("O campeonato precisa de pelo menos duas equipes.")
-
-        if not self._partidas:
-            raise ValueError("O campeonato precisa ter partidas cadastradas.")
-
-        self._status = "Campeonato em andamento"
-        
     def encerrar_campeonato(self):
         if self._status != "Campeonato em andamento":
             raise ValueError("O campeonato não está em andamento.")
@@ -158,6 +166,58 @@ class Campeonato:
 
             for equipe in self._grupos[nome_grupo]:
                 print(equipe.nome)
+                
+    def criar_classificacao(self):
+        if self._formato == "Mata-mata":
+            self._classificacao = ClassificacaoMataMata(self)
+
+        elif self._formato == "Fase de grupos":
+            self._classificacao = ClassificacaoFaseGrupos(
+                self, self._quantidade_classificados
+            )
+        elif self._formato == "Fase de grupos + Mata-mata" or self._formato == "Mata-mata + Fase de grupos":
+            self._classificacao = ClassificacaoFaseGrupos(
+                self, self._quantidade_classificados
+            )
+        elif self._formato == "Pontos corridos":
+            if self._modalidade == "Futebol":
+                self._classificacao = ClassificacaoPontosCorridos(self)
+
+            elif self._modalidade == "Basquete":
+                self._classificacao = ClassificacaoBasquete(self)
+
+            else:
+                raise ValueError("Modalidade inválida.")
+
+        else:
+            raise ValueError("Formato de campeonato inválido.")
+
+        return self._classificacao
+      
+    def iniciar_campeonato(self):
+        if self._status != "Campeonato não iniciado":
+            raise ValueError("O campeonato já foi iniciado.")
+
+        if not self._equipes:
+            raise ValueError("O campeonato precisa ter equipes cadastradas.")
+
+        if not self._partidas:
+            raise ValueError("O campeonato precisa ter partidas cadastradas.")
+        
+        if self._formato == "Fase de grupos" or self._formato == "Fase de grupos + Mata-mata":
+            if not self._grupos:
+                raise ValueError("O campeonato precisa ter grupos cadastrados.")
+
+        if self._classificacao is None:
+            self.criar_classificacao()
+
+        self._status = "Campeonato em andamento" 
+                
+    def atualizar_classificacao(self):
+        if self._classificacao is None:
+            raise ValueError("A classificação ainda não foi criada.")
+
+        self._classificacao.atualizar_tabela()
             
     def __str__(self):
         return (
