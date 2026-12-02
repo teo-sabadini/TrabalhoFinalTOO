@@ -1,5 +1,8 @@
 class Classificacao:
     def __init__(self, campeonato):
+        if campeonato is None:
+            raise ValueError("É necessário informar um campeonato.")
+
         self._campeonato = campeonato
         self._tabela = {}
 
@@ -12,7 +15,7 @@ class Classificacao:
         return self._tabela.copy()
 
     def atualizar_tabela(self):
-        pass
+        raise NotImplementedError("Método deve ser implementado pela subclasse.")
 
-    def exibir_classificacao(self):
-        pass
+    def mostrar_classificacao(self):
+        raise NotImplementedError("Método deve ser implementado pela subclasse.")

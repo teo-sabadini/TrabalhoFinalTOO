@@ -35,90 +35,14 @@ from model.classificacaoPontosCorridos import ClassificacaoPontosCorridos
 from model.classificacaFaseGrupos import ClassificacaoFaseGrupos
 from model.classificacaoMataMata import ClassificacaoMataMata 
 
-print("===== TESTE COMPLETO DO MATA-MATA =====")
 
-a = EquipeFutebol("Grêmio")
-b = EquipeFutebol("Palmeiras")
-c = EquipeFutebol("Flamengo")
+from model.campeonatos import Campeonato
 
-campeonato = Campeonato("Copa Teste", "Futebol", "Mata-mata")
+from model.equipeFutebol import EquipeFutebol
+from model.equipeBasquete import EquipeBasquete
 
-campeonato.adicionar_equipe(a)
-campeonato.adicionar_equipe(b)
-campeonato.adicionar_equipe(c)
-
-partida1 = PartidaFutebol(a, b)
-
-campeonato.adicionar_partida(partida1)
-
-classificacao = campeonato.criar_classificacao()
-campeonato.iniciar_campeonato()
-
-classificacao.iniciar_mata_mata()
-
-print("\n--- CONFRONTO INICIAL ---")
-
-for confronto in classificacao.confrontos[0]:
-    print(confronto["equipe1"].nome, "x", confronto["equipe2"].nome)
-
-print("\n--- TESTE DE REINICIALIZAÇÃO ---")
-
-try:
-    classificacao.iniciar_mata_mata()
-except ValueError as erro:
-    print("Erro esperado:", erro)
-
-print("\n--- RESULTADO DA PRIMEIRA PARTIDA ---")
-
-partida1.registrar_resultado(2, 1)
-
-vencedor = classificacao.registrar_vencedor(partida1)
-
-print("Vencedor:", vencedor.nome)
-
-print("\n--- TESTE DE CONFRONTO INVÁLIDO ---")
-
-partida_invalida = PartidaFutebol(a, c)
-partida_invalida.registrar_resultado(1, 0)
-
-try:
-    classificacao.registrar_vencedor(partida_invalida)
-except ValueError as erro:
-    print("Erro esperado:", erro)
-
-print("\n--- AVANÇO PARA A FINAL ---")
-
-classificacao.avancar_fase()
-
-for confronto in classificacao.confrontos[1]:
-    print(confronto["equipe1"].nome, "x", confronto["equipe2"].nome)
-
-print("\n--- FINAL ---")
-
-final = PartidaFutebol(a, c)
-final.registrar_resultado(3, 1)
-
-classificacao.registrar_vencedor(final)
-classificacao.avancar_fase()
-
-print("Campeão:", classificacao.campeao.nome)
-print("Finalizado:", classificacao.finalizado)
-
-print("\n--- TESTE DE ENCERRAMENTO ---")
-
-try:
-    classificacao.avancar_fase()
-except ValueError as erro:
-    print("Erro esperado:", erro)
-
-print("\n--- TESTE DE REGISTRO APÓS FINALIZAÇÃO ---")
-
-try:
-    classificacao.registrar_vencedor(final)
-except ValueError as erro:
-    print("Erro esperado:", erro)
-
-print("\n===== FIM DOS TESTES =====")
+from model.partidaFutebol import PartidaFutebol
+from model.partidaBasquete import PartidaBasquete
 
 # def testar_futebol():
 

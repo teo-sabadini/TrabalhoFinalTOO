@@ -2,7 +2,6 @@ from model.equipe import Equipe
 from model.jogadorFutebol import JogadorFutebol
 
 class EquipeFutebol(Equipe):
-
     def __init__(self, nome):
         super().__init__(nome)
         

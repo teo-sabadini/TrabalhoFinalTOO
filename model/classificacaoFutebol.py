@@ -36,6 +36,9 @@ class ClassificacaoFutebol(Classificacao):
             equipe1 = partida.equipe1
             equipe2 = partida.equipe2
 
+            if equipe1 not in self._tabela or equipe2 not in self._tabela:
+                raise ValueError("A partida possui equipe fora do campeonato.")
+
             placar1, placar2 = partida.resultado
 
             dados1 = self._tabela[equipe1]
@@ -70,6 +73,10 @@ class ClassificacaoFutebol(Classificacao):
             dados["saldo_gols"] = dados["gols_feitos"] - dados["gols_sofridos"]
 
     def mostrar_classificacao(self):
+        if not self._tabela:
+            print("Nenhuma equipe cadastrada na classificação.")
+            return
+
         self.atualizar_tabela()
 
         equipes = []

@@ -1,6 +1,4 @@
-
 from model.classificacao import Classificacao
-
 
 class ClassificacaoMataMata(Classificacao):
     def __init__(self, campeonato):
@@ -42,13 +40,52 @@ class ClassificacaoMataMata(Classificacao):
         confrontos = []
         avancos_automaticos = []
 
-        if classificados is not None:
-            grupos = []
+        if isinstance(classificados, list):
+            equipes = classificados.copy()
+
+            if len(equipes) < 2:
+                raise ValueError("São necessárias pelo menos duas equipes.")
+
+            participantes = []
+
+            for equipe in equipes:
+                if equipe not in self.campeonato.equipes:
+                    raise ValueError("Equipe não cadastrada no campeonato.")
+
+                if equipe in participantes:
+                    raise ValueError("Equipe classificada mais de uma vez.")
+
+                participantes.append(equipe)
+
+            if len(equipes) % 2 != 0:
+                avancos_automaticos.append(equipes.pop())
+
+            for i in range(len(equipes) // 2):
+                confrontos.append({
+                    "equipe1": equipes[i],
+                    "equipe2": equipes[len(equipes) - 1 - i],
+                    "vencedor": None
+                })
+
+        elif classificados is not None:
+            if not isinstance(classificados, dict):
+                raise TypeError("Os classificados precisam ser uma lista ou um dicionário.")
 
             if not classificados:
-                raise ValueError("Não existem classificados.")
+                raise ValueError("Não existem grupos classificados.")
+
+            grupos = []
 
             for nome_grupo in classificados:
+                if nome_grupo not in self.campeonato.grupos:
+                    raise ValueError("Grupo não encontrado no campeonato.")
+
+                if not isinstance(classificados[nome_grupo], list):
+                    raise TypeError("Os classificados do grupo precisam estar em uma lista.")
+
+                if not classificados[nome_grupo]:
+                    raise ValueError("O grupo não possui equipes classificadas.")
+
                 grupos.append(nome_grupo)
 
             if len(grupos) % 2 != 0:
@@ -66,12 +103,12 @@ class ClassificacaoMataMata(Classificacao):
 
                     participantes.append(equipe)
 
+            if len(participantes) < 2:
+                raise ValueError("São necessárias pelo menos duas equipes.")
+
             for i in range(0, len(grupos), 2):
                 grupo_a = classificados[grupos[i]]
                 grupo_b = classificados[grupos[i + 1]]
-
-                if not grupo_a or not grupo_b:
-                    raise ValueError("Os grupos precisam ter classificados.")
 
                 if len(grupo_a) != len(grupo_b):
                     raise ValueError("Os grupos precisam ter a mesma quantidade de classificados.")
@@ -92,17 +129,15 @@ class ClassificacaoMataMata(Classificacao):
             if len(equipes) % 2 != 0:
                 avancos_automaticos.append(equipes.pop())
 
-            quantidade_confrontos = len(equipes) // 2
-
-            for i in range(quantidade_confrontos):
-                equipe1 = equipes.pop(0)
-                equipe2 = equipes.pop(0)
-
+            for i in range(len(equipes) // 2):
                 confrontos.append({
-                    "equipe1": equipe1,
-                    "equipe2": equipe2,
+                    "equipe1": equipes[i],
+                    "equipe2": equipes[len(equipes) - 1 - i],
                     "vencedor": None
                 })
+
+        if not confrontos:
+            raise ValueError("Não foi possível criar os confrontos.")
 
         self._confrontos.append(confrontos)
         self._classificados = avancos_automaticos.copy()
@@ -114,6 +149,9 @@ class ClassificacaoMataMata(Classificacao):
 
         if self.finalizado:
             raise ValueError("O mata-mata já foi encerrado.")
+
+        if partida is None:
+            raise ValueError("A partida precisa ser informada.")
 
         if partida.resultado is None:
             raise ValueError("A partida ainda não possui resultado.")
@@ -161,6 +199,9 @@ class ClassificacaoMataMata(Classificacao):
 
         confrontos = self._confrontos[self._fase_atual - 1]
 
+        if not confrontos:
+            raise ValueError("Não existem confrontos nesta fase.")
+
         for confronto in confrontos:
             if confronto["vencedor"] is None:
                 raise ValueError("Ainda existem confrontos sem vencedor.")
@@ -180,15 +221,10 @@ class ClassificacaoMataMata(Classificacao):
         if len(equipes) % 2 != 0:
             self._classificados.append(equipes.pop())
 
-        quantidade_confrontos = len(equipes) // 2
-
-        for i in range(quantidade_confrontos):
-            equipe1 = equipes.pop(0)
-            equipe2 = equipes.pop(0)
-
+        for i in range(len(equipes) // 2):
             novos_confrontos.append({
-                "equipe1": equipe1,
-                "equipe2": equipe2,
+                "equipe1": equipes[i],
+                "equipe2": equipes[len(equipes) - 1 - i],
                 "vencedor": None
             })
 

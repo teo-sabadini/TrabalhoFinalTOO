@@ -32,6 +32,9 @@ class ClassificacaoBasquete(Classificacao):
             equipe1 = partida.equipe1
             equipe2 = partida.equipe2
 
+            if equipe1 not in self._tabela or equipe2 not in self._tabela:
+                raise ValueError("A partida possui equipe fora do campeonato.")
+
             placar1, placar2 = partida.resultado
 
             dados1 = self._tabela[equipe1]
@@ -49,7 +52,6 @@ class ClassificacaoBasquete(Classificacao):
             if placar1 > placar2:
                 dados1["vitorias"] += 1
                 dados2["derrotas"] += 1
-
             else:
                 dados2["vitorias"] += 1
                 dados1["derrotas"] += 1
@@ -61,6 +63,10 @@ class ClassificacaoBasquete(Classificacao):
 
     def mostrar_classificacao(self):
         self.atualizar_tabela()
+
+        if not self._tabela:
+            print("Nenhuma equipe cadastrada na classificação.")
+            return
 
         equipes = []
 

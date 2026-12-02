@@ -4,8 +4,14 @@ class ClassificacaoFaseGrupos(Classificacao):
     def __init__(self, campeonato, quantidade_classificados=2):
         super().__init__(campeonato)
 
+        if not isinstance(quantidade_classificados, int) or isinstance(quantidade_classificados, bool):
+            raise TypeError("A quantidade de classificados precisa ser inteira.")
+
         if quantidade_classificados < 1:
             raise ValueError("Quantidade de classificados inválida.")
+
+        if not campeonato.grupos:
+            raise ValueError("O campeonato precisa ter grupos cadastrados.")
 
         self._quantidade_classificados = quantidade_classificados
         self._tabelas = {}
@@ -28,7 +34,12 @@ class ClassificacaoFaseGrupos(Classificacao):
 
     @property
     def classificados(self):
-        return self._classificados.copy()
+        copia = {}
+
+        for grupo in self._classificados:
+            copia[grupo] = self._classificados[grupo].copy()
+
+        return copia
 
     def atualizar_tabela(self):
         for nome_grupo in self._tabelas:
@@ -50,13 +61,16 @@ class ClassificacaoFaseGrupos(Classificacao):
 
             equipe1 = partida.equipe1
             equipe2 = partida.equipe2
-
             placar1, placar2 = partida.resultado
+
+            encontrou_grupo = False
 
             for nome_grupo in self._tabelas:
                 tabela = self._tabelas[nome_grupo]
 
                 if equipe1 in tabela and equipe2 in tabela:
+                    encontrou_grupo = True
+
                     dados1 = tabela[equipe1]
                     dados2 = tabela[equipe2]
 
@@ -93,6 +107,11 @@ class ClassificacaoFaseGrupos(Classificacao):
                         if self.campeonato.modalidade == "Futebol":
                             dados1["pontos"] += 1
                             dados2["pontos"] += 1
+
+                    break
+
+            if not encontrou_grupo:
+                raise ValueError("A partida possui equipes que não pertencem ao mesmo grupo.")
 
     def ordenar_equipes(self, equipes, tabela):
         ordenadas = []
@@ -162,6 +181,10 @@ class ClassificacaoFaseGrupos(Classificacao):
         self.atualizar_tabela()
 
         print("\nCLASSIFICAÇÃO -", self.campeonato.nome)
+
+        if not self._tabelas:
+            print("Nenhum grupo cadastrado.")
+            return
 
         for nome_grupo in self._tabelas:
             tabela = self._tabelas[nome_grupo]
