@@ -5,6 +5,7 @@ from model.equipeBasquete import EquipeBasquete
 #Partidas
 from model.partidaFutebol import PartidaFutebol
 from model.partidaBasquete import PartidaBasquete
+from model.fabricaPartida import FabricaPartida
 
 #Classificação
 from model.classificacaoBasquete import ClassificacaoBasquete
@@ -41,6 +42,7 @@ class Campeonato:
         self._quantidade_classificados = quantidade_classificados
         self._equipes = []
         self._partidas = []
+        self._partidas_mata_mata = []
         self._grupos = {}
         self._status = "Campeonato não iniciado"
         self._classificacao = None
@@ -65,6 +67,10 @@ class Campeonato:
     @property
     def partidas(self):
         return self._partidas.copy()
+
+    @property
+    def partidas_mata_mata(self):
+        return self._partidas_mata_mata.copy()
 
     @property
     def status(self):
@@ -181,12 +187,15 @@ class Campeonato:
             print(equipe.nome)
 
     def listar_partidas(self):
-        if not self._partidas:
+        if not self._partidas and not self._partidas_mata_mata:
             print("Nenhuma partida cadastrada.")
             return
 
         for partida in self._partidas:
             print(partida)
+
+        for partida in self._partidas_mata_mata:
+            print(f"{partida} (mata-mata)")
 
     def criar_grupo(self, nome):
         if self._status != "Campeonato não iniciado":
@@ -472,7 +481,10 @@ class Campeonato:
             if not isinstance(partida, PartidaBasquete):
                 raise TypeError("É necessário informar uma partida de basquete.")
 
-        return self._mata_mata.registrar_vencedor(partida)
+        vencedor = self._mata_mata.registrar_vencedor(partida)
+        self._partidas_mata_mata.append(partida)
+
+        return vencedor
 
     def avancar_fase(self):
         if self._status != "Campeonato em andamento":

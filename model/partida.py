@@ -1,4 +1,3 @@
-
 class Partida:
     def __init__(self, equipe1, equipe2):
         if equipe1 is None or equipe2 is None:

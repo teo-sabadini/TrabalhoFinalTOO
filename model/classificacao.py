@@ -1,4 +1,6 @@
-class Classificacao:
+from abc import ABC, abstractmethod
+
+class Classificacao(ABC):
     def __init__(self, campeonato):
         if campeonato is None:
             raise ValueError("É necessário informar um campeonato.")
@@ -14,8 +16,10 @@ class Classificacao:
     def tabela(self):
         return self._tabela.copy()
 
+    @abstractmethod
     def atualizar_tabela(self):
-        raise NotImplementedError("Método deve ser implementado pela subclasse.")
+        pass
 
+    @abstractmethod
     def mostrar_classificacao(self):
-        raise NotImplementedError("Método deve ser implementado pela subclasse.")
+        pass

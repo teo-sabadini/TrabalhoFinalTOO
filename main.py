@@ -35,517 +35,570 @@ from model.classificacaoPontosCorridos import ClassificacaoPontosCorridos
 from model.classificacaFaseGrupos import ClassificacaoFaseGrupos
 from model.classificacaoMataMata import ClassificacaoMataMata 
 
+#Padrões
+from model.sistemaCampeonatos import SistemaCampeonatos
+from model.fabricaPartida import FabricaPartida
+
+def ler_texto(mensagem):
+    while True:
+        valor = input(mensagem).strip()
+        if valor:
+            return valor
+        print("O campo não pode ficar vazio.")
+
+
+def ler_inteiro(mensagem, minimo=None):
+    while True:
+        try:
+            valor = int(input(mensagem))
+            if minimo is not None and valor < minimo:
+                print(f"Digite um número maior ou igual a {minimo}.")
+                continue
+            return valor
+        except ValueError:
+            print("Digite um número inteiro válido.")
+
+
+def ler_decimal(mensagem, minimo=None):
+    while True:
+        try:
+            valor = float(input(mensagem).replace(",", "."))
+            if minimo is not None and valor < minimo:
+                print(f"Digite um valor maior ou igual a {minimo}.")
+                continue
+            return valor
+        except ValueError:
+            print("Digite um número válido.")
+
+
+def ler_opcao(mensagem, minimo, maximo):
+    while True:
+        opcao = ler_inteiro(mensagem)
+        if minimo <= opcao <= maximo:
+            return opcao
+        print("Opção inválida.")
+
+
+def selecionar_equipe(campeonato):
+    equipes = campeonato.equipes
+
+    if not equipes:
+        print("Nenhuma equipe cadastrada.")
+        return None
+
+    print("\nEquipes cadastradas:")
+    for indice, equipe in enumerate(equipes, start=1):
+        print(f"{indice} - {equipe.nome}")
+
+    opcao = ler_opcao("Selecione a equipe (0 para voltar): ", 0, len(equipes))
+    if opcao == 0:
+        return None
+
+    return equipes[opcao - 1]
+
+
+def cadastrar_jogador(sistema, campeonato, equipe):
+    print("\n========== CADASTRAR JOGADOR ==========")
+
+    nome = ler_texto("Nome do jogador: ")
+    numero = ler_inteiro("Número da camisa: ", 1)
+    posicao = ler_texto("Posição: ")
+
+    try:
+        if campeonato.modalidade == "Futebol":
+            print("\nPé dominante:")
+            print("1 - Direito")
+            print("2 - Esquerdo")
+            print("3 - Ambidestro")
+
+            opcao = ler_opcao("Escolha: ", 1, 3)
+            pes = ["Direito", "Esquerdo", "Ambidestro"]
+            pe_dominante = pes[opcao - 1]
+            peso = ler_decimal("Peso (kg): ", 0.1)
+
+            jogador = JogadorFutebol(
+                nome, numero, posicao, pe_dominante, peso
+            )
+
+        else:
+            altura = ler_decimal("Altura (m): ", 0.1)
+            peso = ler_decimal("Peso (kg): ", 0.1)
 
-from model.campeonatos import Campeonato
+            jogador = JogadorBasquete(
+                nome, numero, posicao, altura, peso
+            )
+
+        sistema.adicionar_jogador(campeonato, equipe, jogador)
+        print("Jogador cadastrado com sucesso!")
+
+    except (ValueError, TypeError) as erro:
+        print(f"Erro ao cadastrar jogador: {erro}")
+
+
+def cadastrar_equipe(sistema, campeonato):
+    print("\n========== CADASTRAR EQUIPE ==========")
+    nome = ler_texto("Nome da equipe: ")
+
+    try:
+        if campeonato.modalidade == "Futebol":
+            equipe = EquipeFutebol(nome)
+        else:
+            equipe = EquipeBasquete(nome)
 
-from model.equipeFutebol import EquipeFutebol
-from model.equipeBasquete import EquipeBasquete
+        sistema.adicionar_equipe(campeonato, equipe)
+        print(f"\nEquipe {equipe.nome} cadastrada com sucesso!")
 
-from model.partidaFutebol import PartidaFutebol
-from model.partidaBasquete import PartidaBasquete
+        while True:
+            opcao = input("Deseja cadastrar um jogador nesta equipe? (s/n): ").strip().lower()
+            if opcao == "s":
+                cadastrar_jogador(sistema, campeonato, equipe)
+            elif opcao == "n":
+                break
+            else:
+                print("Digite s ou n.")
+
+    except (ValueError, TypeError) as erro:
+        print(f"Erro ao cadastrar equipe: {erro}")
 
-# def testar_futebol():
+
+def listar_equipes(campeonato):
+    equipes = campeonato.equipes
 
-#     print("\n========== FASE DE GRUPOS - FUTEBOL ==========")
+    if not equipes:
+        print("\nNenhuma equipe cadastrada.")
+        return
 
-#     campeonato = Campeonato("Copa do Brasil", "Futebol", "Fase de Grupos")
+    print("\n========== EQUIPES E JOGADORES ==========")
+    for indice, equipe in enumerate(equipes, start=1):
+        print(f"\n{indice} - {equipe.nome}")
+        if equipe.jogadores:
+            for jogador in equipe.jogadores:
+                print(f"   {jogador}")
+        else:
+            print("   Nenhum jogador cadastrado.")
 
-#     gremio = EquipeFutebol("Grêmio")
-#     flamengo = EquipeFutebol("Flamengo")
-#     santos = EquipeFutebol("Santos")
-#     bahia = EquipeFutebol("Bahia")
 
-#     palmeiras = EquipeFutebol("Palmeiras")
-#     internacional = EquipeFutebol("Internacional")
-#     corinthians = EquipeFutebol("Corinthians")
-#     sao_paulo = EquipeFutebol("São Paulo")
+def gerenciar_equipe(sistema, campeonato):
+    equipe = selecionar_equipe(campeonato)
+    if equipe is None:
+        return
 
-#     campeonato.adicionar_equipe(gremio)
-#     campeonato.adicionar_equipe(flamengo)
-#     campeonato.adicionar_equipe(santos)
-#     campeonato.adicionar_equipe(bahia)
+    while True:
+        print(f"\n========== EQUIPE: {equipe.nome} ==========")
+        print("1 - Adicionar jogador")
+        print("2 - Listar jogadores")
+        print("3 - Remover jogador")
+        print("0 - Voltar")
 
-#     campeonato.adicionar_equipe(palmeiras)
-#     campeonato.adicionar_equipe(internacional)
-#     campeonato.adicionar_equipe(corinthians)
-#     campeonato.adicionar_equipe(sao_paulo)
+        opcao = ler_opcao("Escolha: ", 0, 3)
 
-#     campeonato.criar_grupo("Grupo A")
-#     campeonato.criar_grupo("Grupo B")
+        if opcao == 1:
+            cadastrar_jogador(sistema, campeonato, equipe)
 
-#     campeonato.adicionar_equipe_grupo("Grupo A", gremio)
-#     campeonato.adicionar_equipe_grupo("Grupo A", flamengo)
-#     campeonato.adicionar_equipe_grupo("Grupo A", santos)
-#     campeonato.adicionar_equipe_grupo("Grupo A", bahia)
+        elif opcao == 2:
+            equipe.listar_jogadores()
 
-#     campeonato.adicionar_equipe_grupo("Grupo B", palmeiras)
-#     campeonato.adicionar_equipe_grupo("Grupo B", internacional)
-#     campeonato.adicionar_equipe_grupo("Grupo B", corinthians)
-#     campeonato.adicionar_equipe_grupo("Grupo B", sao_paulo)
+        elif opcao == 3:
+            jogadores = equipe.jogadores
+            if not jogadores:
+                print("Esta equipe não possui jogadores.")
+                continue
 
-#     partida1 = PartidaFutebol(gremio, flamengo)
-#     partida2 = PartidaFutebol(santos, bahia)
-#     partida3 = PartidaFutebol(gremio, santos)
-#     partida4 = PartidaFutebol(flamengo, bahia)
-#     partida5 = PartidaFutebol(palmeiras, internacional)
-#     partida6 = PartidaFutebol(corinthians, sao_paulo)
-#     partida7 = PartidaFutebol(palmeiras, corinthians)
-#     partida8 = PartidaFutebol(internacional, sao_paulo)
-
-#     campeonato.adicionar_partida(partida1)
-#     campeonato.adicionar_partida(partida2)
-#     campeonato.adicionar_partida(partida3)
-#     campeonato.adicionar_partida(partida4)
-#     campeonato.adicionar_partida(partida5)
-#     campeonato.adicionar_partida(partida6)
-#     campeonato.adicionar_partida(partida7)
-#     campeonato.adicionar_partida(partida8)
+            for indice, jogador in enumerate(jogadores, start=1):
+                print(f"{indice} - {jogador}")
 
-#     partida1.registrar_resultado(2, 1)
-#     partida2.registrar_resultado(1, 1)
-#     partida3.registrar_resultado(3, 0)
-#     partida4.registrar_resultado(2, 0)
+            escolha = ler_opcao("Jogador para remover (0 para voltar): ", 0, len(jogadores))
+            if escolha != 0:
+                equipe.remover_jogador(jogadores[escolha - 1])
+                print("Jogador removido.")
 
-#     partida5.registrar_resultado(2, 0)
-#     partida6.registrar_resultado(1, 2)
-#     partida7.registrar_resultado(3, 1)
-#     partida8.registrar_resultado(2, 0)
+        elif opcao == 0:
+            break
 
-#     classificacao = ClassificacaoFaseGrupos(campeonato, 2)
 
-#     classificacao.mostrar_classificacao()
+def criar_grupo(sistema, campeonato):
+    nome = ler_texto("Nome do grupo (ex.: Grupo A): ")
+    sistema.criar_grupo(campeonato, nome)
+    print("Grupo criado com sucesso.")
+
 
-#     print("\nEQUIPES CLASSIFICADAS:")
+def adicionar_equipe_grupo(sistema, campeonato):
+    grupos = list(campeonato.grupos.keys())
+    if not grupos:
+        print("Nenhum grupo cadastrado.")
+        return
 
-#     for nome_grupo in classificacao.classificados:
-#         print(nome_grupo)
+    print("\nGrupos:")
+    for indice, nome in enumerate(grupos, start=1):
+        print(f"{indice} - {nome}")
 
-#         for equipe in classificacao.classificados[nome_grupo]:
-#             print(equipe.nome)
+    escolha = ler_opcao("Selecione o grupo (0 para voltar): ", 0, len(grupos))
+    if escolha == 0:
+        return
 
+    equipe = selecionar_equipe(campeonato)
+    if equipe is None:
+        return
 
-# def testar_basquete():
+    sistema.adicionar_equipe_grupo(campeonato, grupos[escolha - 1], equipe)
+    print("Equipe adicionada ao grupo.")
 
-#     print("\n========== FASE DE GRUPOS - BASQUETE ==========")
 
-#     campeonato = Campeonato("Torneio de Basquete", "Basquete", "Fase de Grupos")
+def criar_partida(sistema, campeonato):
+    if len(campeonato.equipes) < 2:
+        print("Cadastre pelo menos duas equipes.")
+        return
+
+    print("\nSelecione a primeira equipe:")
+    equipe1 = selecionar_equipe(campeonato)
+    if equipe1 is None:
+        return
 
-#     lakers = EquipeBasquete("Lakers")
-#     bulls = EquipeBasquete("Bulls")
-#     celtics = EquipeBasquete("Celtics")
-#     warriors = EquipeBasquete("Warriors")
+    print("\nSelecione a segunda equipe:")
+    equipe2 = selecionar_equipe(campeonato)
+    if equipe2 is None:
+        return
+
+    partida = sistema.criar_partida(campeonato, equipe1, equipe2)
+    print("\nPartida cadastrada:")
+    print(partida)
+
+
+def registrar_resultado(sistema, campeonato):
+    partidas = campeonato.partidas
+    pendentes = [p for p in partidas if p.resultado is None]
+
+    if not pendentes:
+        print("Não existem partidas pendentes.")
+        return
+
+    print("\nPartidas pendentes:")
+    for indice, partida in enumerate(pendentes, start=1):
+        print(f"{indice} - {partida}")
+
+    escolha = ler_opcao("Selecione a partida (0 para voltar): ", 0, len(pendentes))
+    if escolha == 0:
+        return
+
+    partida = pendentes[escolha - 1]
+    print(f"\n{partida.equipe1.nome} x {partida.equipe2.nome}")
+
+    placar1 = ler_inteiro(f"Placar do(a) {partida.equipe1.nome}: ", 0)
+    placar2 = ler_inteiro(f"Placar do(a) {partida.equipe2.nome}: ", 0)
+
+    sistema.registrar_resultado(campeonato, partida, placar1, placar2)
+    print("Resultado registrado com sucesso.")
+
 
-#     heat = EquipeBasquete("Heat")
-#     suns = EquipeBasquete("Suns")
-#     bucks = EquipeBasquete("Bucks")
-#     nuggets = EquipeBasquete("Nuggets")
+def registrar_resultado_mata_mata(sistema, campeonato):
+    mata_mata = campeonato.mata_mata
+    if mata_mata is None:
+        print("O mata-mata ainda não foi iniciado.")
+        return
 
-#     campeonato.adicionar_equipe(lakers)
-#     campeonato.adicionar_equipe(bulls)
-#     campeonato.adicionar_equipe(celtics)
-#     campeonato.adicionar_equipe(warriors)
+    confrontos = mata_mata.confrontos[-1]
+    pendentes = [c for c in confrontos if c["vencedor"] is None]
 
-#     campeonato.adicionar_equipe(heat)
-#     campeonato.adicionar_equipe(suns)
-#     campeonato.adicionar_equipe(bucks)
-#     campeonato.adicionar_equipe(nuggets)
+    if not pendentes:
+        print("Todos os confrontos desta fase já possuem vencedor.")
+        return
 
-#     campeonato.criar_grupo("Grupo A")
-#     campeonato.criar_grupo("Grupo B")
+    print("\nConfrontos da fase atual:")
+    for indice, confronto in enumerate(pendentes, start=1):
+        print(
+            f"{indice} - {confronto['equipe1'].nome} x "
+            f"{confronto['equipe2'].nome}"
+        )
 
-#     campeonato.adicionar_equipe_grupo("Grupo A", lakers)
-#     campeonato.adicionar_equipe_grupo("Grupo A", bulls)
-#     campeonato.adicionar_equipe_grupo("Grupo A", celtics)
-#     campeonato.adicionar_equipe_grupo("Grupo A", warriors)
+    escolha = ler_opcao("Selecione o confronto (0 para voltar): ", 0, len(pendentes))
+    if escolha == 0:
+        return
 
-#     campeonato.adicionar_equipe_grupo("Grupo B", heat)
-#     campeonato.adicionar_equipe_grupo("Grupo B", suns)
-#     campeonato.adicionar_equipe_grupo("Grupo B", bucks)
-#     campeonato.adicionar_equipe_grupo("Grupo B", nuggets)
+    confronto = pendentes[escolha - 1]
+    partida = FabricaPartida.criar_partida(
+        campeonato.modalidade,
+        confronto["equipe1"],
+        confronto["equipe2"]
+    )
 
-#     partida1 = PartidaBasquete(lakers, bulls)
-#     partida2 = PartidaBasquete(celtics, warriors)
-#     partida3 = PartidaBasquete(lakers, celtics)
-#     partida4 = PartidaBasquete(bulls, warriors)
+    placar1 = ler_inteiro(f"Placar do(a) {partida.equipe1.nome}: ", 0)
+    placar2 = ler_inteiro(f"Placar do(a) {partida.equipe2.nome}: ", 0)
+    partida.registrar_resultado(placar1, placar2)
 
-#     partida5 = PartidaBasquete(heat, suns)
-#     partida6 = PartidaBasquete(bucks, nuggets)
-#     partida7 = PartidaBasquete(heat, bucks)
-#     partida8 = PartidaBasquete(suns, nuggets)
+    vencedor = sistema.registrar_vencedor(campeonato, partida)
+    print(f"Vencedor do confronto: {vencedor.nome}")
 
-#     campeonato.adicionar_partida(partida1)
-#     campeonato.adicionar_partida(partida2)
-#     campeonato.adicionar_partida(partida3)
-#     campeonato.adicionar_partida(partida4)
-#     campeonato.adicionar_partida(partida5)
-#     campeonato.adicionar_partida(partida6)
-#     campeonato.adicionar_partida(partida7)
-#     campeonato.adicionar_partida(partida8)
 
-#     partida1.registrar_resultado(112, 105)
-#     partida2.registrar_resultado(98, 110)
-#     partida3.registrar_resultado(120, 115)
-#     partida4.registrar_resultado(101, 95)
+def criar_campeonato(sistema):
+    print("\n========== NOVO CAMPEONATO ==========")
+    nome = ler_texto("Nome do campeonato: ")
 
-#     partida5.registrar_resultado(110, 100)
-#     partida6.registrar_resultado(105, 99)
-#     partida7.registrar_resultado(108, 112)
-#     partida8.registrar_resultado(115, 100)
+    print("\nModalidade:")
+    print("1 - Futebol")
+    print("2 - Basquete")
+    modalidade = "Futebol" if ler_opcao("Escolha: ", 1, 2) == 1 else "Basquete"
 
-#     classificacao = ClassificacaoFaseGrupos(campeonato, 2)
+    formatos = [
+        "Mata-mata",
+        "Fase de grupos",
+        "Fase de grupos + Mata-mata",
+        "Mata-mata + Fase de grupos",
+        "Pontos corridos",
+        "Pontos corridos + Mata-mata"
+    ]
 
-#     classificacao.mostrar_classificacao()
+    print("\nFormato:")
+    for indice, formato in enumerate(formatos, start=1):
+        print(f"{indice} - {formato}")
 
-#     print("\nEQUIPES CLASSIFICADAS:")
+    formato = formatos[ler_opcao("Escolha: ", 1, len(formatos)) - 1]
 
-#     for nome_grupo in classificacao.classificados:
-#         print(nome_grupo)
-         
-#         for equipe in classificacao.classificados[nome_grupo]:
-#             print(equipe.nome)
+    quantidade = 2
+    if formato in [
+        "Fase de grupos + Mata-mata",
+        "Mata-mata + Fase de grupos",
+        "Pontos corridos + Mata-mata"
+    ]:
+        quantidade = ler_inteiro("Quantidade de classificados por grupo/para o mata-mata: ", 1)
 
+    try:
+        campeonato = sistema.criar_campeonato(
+            nome, modalidade, formato, quantidade
+        )
+        print("\nCampeonato criado com sucesso!")
+        menu_campeonato(sistema, campeonato)
 
-# def main():
-#     testar_futebol()
-#     testar_basquete()
+    except (ValueError, TypeError) as erro:
+        print(f"Erro ao criar campeonato: {erro}")
 
 
-# if __name__ == "__main__":
-#     main()
+DESCRICAO_FORMATOS = {
+    "Mata-mata": "Eliminatórias diretas. Cadastre as equipes, inicie o campeonato e registre os confrontos fase a fase até sair o campeão.",
+    "Fase de grupos": "Equipes divididas em grupos. Crie grupos, distribua as equipes, crie as partidas dentro de cada grupo e registre os resultados.",
+    "Fase de grupos + Mata-mata": "Fase de grupos seguida de eliminatórias com os melhores de cada grupo.",
+    "Mata-mata + Fase de grupos": "Mesma estrutura de grupos + eliminatórias: os classificados de cada grupo seguem para o mata-mata.",
+    "Pontos corridos": "Todos jogam contra todos e vence quem somar mais pontos. Crie as partidas e registre os resultados.",
+    "Pontos corridos + Mata-mata": "Pontos corridos; os melhores colocados disputam um mata-mata final.",
+}
 
-# def testar_grupos():
-#     campeonato = Campeonato("Copa do Brasil", "Futebol", "Fase de Grupos")
 
-#     gremio = EquipeFutebol("Grêmio")
-#     flamengo = EquipeFutebol("Flamengo")
-#     palmeiras = EquipeFutebol("Palmeiras")
-#     internacional = EquipeFutebol("Internacional")
+def _formato_usa_grupos(campeonato):
+    return "grupos" in campeonato.formato
 
-#     campeonato.adicionar_equipe(gremio)
-#     campeonato.adicionar_equipe(flamengo)
-#     campeonato.adicionar_equipe(palmeiras)
-#     campeonato.adicionar_equipe(internacional)
 
-#     campeonato.criar_grupo("Grupo A")
-#     campeonato.criar_grupo("Grupo B")
+def _formato_tem_mata_mata(campeonato):
+    return "Mata-mata" in campeonato.formato
 
-#     campeonato.adicionar_equipe_grupo("Grupo A", gremio)
-#     campeonato.adicionar_equipe_grupo("Grupo A", flamengo)
 
-#     campeonato.adicionar_equipe_grupo("Grupo B", palmeiras)
-#     campeonato.adicionar_equipe_grupo("Grupo B", internacional)
+def _formato_direto(campeonato):
+    return campeonato.formato == "Mata-mata"
 
-#     campeonato.listar_grupos()
 
+def _nao_iniciado(campeonato):
+    return campeonato.status == "Campeonato não iniciado"
 
-# def main():
-#     testar_grupos()
 
+def _em_andamento(campeonato):
+    return campeonato.status == "Campeonato em andamento"
 
-# if __name__ == "__main__":
-#     main()
-# def testar_futebol():
 
-#     print("\n========== TESTE CAMPEONATO DE FUTEBOL ==========")
+def proximo_passo(campeonato):
+    if campeonato.status == "Campeonato encerrado":
+        return "Campeonato encerrado."
 
-#     campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
+    if _nao_iniciado(campeonato):
+        if len(campeonato.equipes) < 2:
+            return "Cadastre pelo menos 2 equipes."
+        if _formato_usa_grupos(campeonato) and not campeonato.grupos:
+            return "Crie os grupos e distribua as equipes."
+        if not _formato_direto(campeonato) and not campeonato.partidas:
+            return "Crie as partidas da fase regular."
+        return "Tudo pronto: inicie o campeonato."
 
-#     gremio = EquipeFutebol("Grêmio")
-#     internacional = EquipeFutebol("Internacional")
-#     flamengo = EquipeFutebol("Flamengo")
-#     palmeiras = EquipeFutebol("Palmeiras")
+    mata_mata = campeonato.mata_mata
+    pendentes = [p for p in campeonato.partidas if p.resultado is None]
 
-#     campeonato.adicionar_equipe(gremio)
-#     campeonato.adicionar_equipe(internacional)
-#     campeonato.adicionar_equipe(flamengo)
-#     campeonato.adicionar_equipe(palmeiras)
+    if mata_mata is None:
+        if pendentes:
+            return f"Registre os resultados ({len(pendentes)} partida(s) pendente(s))."
+        if _formato_tem_mata_mata(campeonato):
+            return "Fase regular concluída: inicie o mata-mata."
+        return "Todos os resultados registrados: encerre o campeonato."
 
-#     partida1 = PartidaFutebol(gremio, internacional)
-#     partida2 = PartidaFutebol(flamengo, palmeiras)
-#     partida3 = PartidaFutebol(gremio, flamengo)
-#     partida4 = PartidaFutebol(internacional, palmeiras)
+    if mata_mata.campeao is not None:
+        return f"Campeão: {mata_mata.campeao.nome}. Você já pode encerrar o campeonato."
 
-#     campeonato.adicionar_partida(partida1)
-#     campeonato.adicionar_partida(partida2)
-#     campeonato.adicionar_partida(partida3)
-#     campeonato.adicionar_partida(partida4)
+    return "Registre os confrontos da fase atual e avance a fase."
 
-#     partida1.registrar_resultado(3, 1)
-#     partida2.registrar_resultado(2, 2)
-#     partida3.registrar_resultado(1, 2)
-#     partida4.registrar_resultado(0, 1)
 
-#     classificacao = ClassificacaoFutebol(campeonato)
+def mostrar_formato(campeonato):
+    print("\n========== FORMATO DO CAMPEONATO ==========")
+    print(f"Formato: {campeonato.formato}")
+    print(DESCRICAO_FORMATOS.get(campeonato.formato, ""))
+    if _formato_tem_mata_mata(campeonato) and not _formato_direto(campeonato):
+        print(f"Classificados para o mata-mata: {campeonato.quantidade_classificados}")
+    print(f"Próximo passo: {proximo_passo(campeonato)}")
 
-#     classificacao.mostrar_classificacao()
 
+def iniciar_mata_mata_menu(sistema, campeonato):
+    classificados = sistema.iniciar_mata_mata(campeonato)
+    print("Mata-mata iniciado! Classificados:")
+    if isinstance(classificados, dict):
+        for grupo, equipes in classificados.items():
+            print(grupo + ": " + ", ".join(e.nome for e in equipes))
+    elif classificados is not None:
+        print(", ".join(e.nome for e in classificados))
 
-# def testar_basquete():
 
-#     print("\n========== TESTE CAMPEONATO DE BASQUETE ==========")
+def avancar_fase_menu(sistema, campeonato):
+    sistema.avancar_fase(campeonato)
+    if campeonato.mata_mata.campeao is not None:
+        print(f"Campeão definido: {campeonato.mata_mata.campeao.nome}")
+    else:
+        print("Próxima fase criada.")
 
-#     campeonato = Campeonato("NBA", "Basquete", "Temporada Regular")
 
-#     lakers = EquipeBasquete("Los Angeles Lakers")
-#     bulls = EquipeBasquete("Chicago Bulls")
-#     celtics = EquipeBasquete("Boston Celtics")
-#     warriors = EquipeBasquete("Golden State Warriors")
+def _executar(acao):
+    try:
+        acao()
+    except (ValueError, TypeError, AttributeError) as erro:
+        print(f"\nNão foi possível realizar a operação: {erro}")
 
-#     campeonato.adicionar_equipe(lakers)
-#     campeonato.adicionar_equipe(bulls)
-#     campeonato.adicionar_equipe(celtics)
-#     campeonato.adicionar_equipe(warriors)
 
-#     partida1 = PartidaBasquete(lakers, bulls)
-#     partida2 = PartidaBasquete(celtics, warriors)
-#     partida3 = PartidaBasquete(lakers, celtics)
-#     partida4 = PartidaBasquete(bulls, warriors)
+def _rodar_menu(titulo, montar_opcoes, cabecalho=None):
+    while True:
+        opcoes = montar_opcoes()
 
-#     campeonato.adicionar_partida(partida1)
-#     campeonato.adicionar_partida(partida2)
-#     campeonato.adicionar_partida(partida3)
-#     campeonato.adicionar_partida(partida4)
+        print(f"\n========== {titulo} ==========")
+        if cabecalho is not None:
+            print(cabecalho())
 
-#     partida1.registrar_resultado(112, 105)
-#     partida2.registrar_resultado(98, 110)
-#     partida3.registrar_resultado(120, 115)
-#     partida4.registrar_resultado(101, 95)
+        for indice, (rotulo, _) in enumerate(opcoes, start=1):
+            print(f"{indice} - {rotulo}")
+        print("0 - Voltar")
 
-#     classificacao = ClassificacaoBasquete(campeonato)
+        escolha = ler_opcao("Escolha: ", 0, len(opcoes))
+        if escolha == 0:
+            return
+        _executar(opcoes[escolha - 1][1])
 
-#     classificacao.mostrar_classificacao()
 
+def submenu_equipes(sistema, campeonato):
+    def opcoes():
+        lista = []
+        if _nao_iniciado(campeonato):
+            lista.append(("Adicionar equipe (e jogadores)", lambda: cadastrar_equipe(sistema, campeonato)))
+        lista.append(("Listar equipes e jogadores", lambda: listar_equipes(campeonato)))
+        lista.append(("Gerenciar jogadores de uma equipe", lambda: gerenciar_equipe(sistema, campeonato)))
+        return lista
 
-# def main():
-#     testar_futebol()
-#     testar_basquete()
+    _rodar_menu("EQUIPES E JOGADORES", opcoes)
 
 
-# if __name__ == "__main__":
-#     main()
-    
-# def main():
-#     gremio = EquipeFutebol("Grêmio")
-#     inter = EquipeFutebol("Internacional")
+def submenu_grupos(sistema, campeonato):
+    def opcoes():
+        lista = []
+        if _nao_iniciado(campeonato):
+            lista.append(("Criar grupo", lambda: criar_grupo(sistema, campeonato)))
+            lista.append(("Adicionar equipe a um grupo", lambda: adicionar_equipe_grupo(sistema, campeonato)))
+        lista.append(("Listar grupos", campeonato.listar_grupos))
+        return lista
 
-#     campeonato = Campeonato("Brasileirão", "Futebol", "Pontos Corridos")
+    _rodar_menu("GRUPOS", opcoes)
 
-#     print("===== CADASTRANDO EQUIPES =====")
 
-#     campeonato.adicionar_equipe(gremio)
-#     campeonato.adicionar_equipe(inter)
+def submenu_partidas(sistema, campeonato):
+    def opcoes():
+        lista = []
+        if _nao_iniciado(campeonato) and not _formato_direto(campeonato):
+            lista.append(("Criar partida da fase regular", lambda: criar_partida(sistema, campeonato)))
+        lista.append(("Listar partidas", campeonato.listar_partidas))
+        if _em_andamento(campeonato) and not _formato_direto(campeonato):
+            lista.append(("Registrar resultado da fase regular", lambda: registrar_resultado(sistema, campeonato)))
+        return lista
 
-#     campeonato.listar_equipes()
+    _rodar_menu("PARTIDAS E RESULTADOS", opcoes)
 
-#     print("\n===== CADASTRANDO PARTIDA =====")
 
-#     partida = PartidaFutebol(gremio, inter)
-#     campeonato.adicionar_partida(partida)
+def submenu_mata_mata(sistema, campeonato):
+    def opcoes():
+        lista = []
+        if _em_andamento(campeonato):
+            if campeonato.mata_mata is None:
+                lista.append(("Iniciar mata-mata", lambda: iniciar_mata_mata_menu(sistema, campeonato)))
+            else:
+                lista.append(("Registrar resultado de um confronto", lambda: registrar_resultado_mata_mata(sistema, campeonato)))
+                lista.append(("Avançar fase", lambda: avancar_fase_menu(sistema, campeonato)))
+        return lista
 
-#     campeonato.listar_partidas()
+    _rodar_menu("MATA-MATA", opcoes)
 
-#     print("\n===== INICIANDO CAMPEONATO =====")
 
-#     campeonato.iniciar_campeonato()
-#     print("Status:", campeonato.status)
+def menu_campeonato(sistema, campeonato):
+    def opcoes():
+        lista = [("Equipes e jogadores", lambda: submenu_equipes(sistema, campeonato))]
 
-#     print("\n===== REGISTRANDO RESULTADO =====")
+        if _formato_usa_grupos(campeonato):
+            lista.append(("Grupos", lambda: submenu_grupos(sistema, campeonato)))
 
-#     partida.registrar_resultado(3, 1)
-#     print(partida)
-#     print("Vencedor:", partida.vencedor().nome)
+        if not _formato_direto(campeonato):
+            lista.append(("Partidas e resultados", lambda: submenu_partidas(sistema, campeonato)))
+            lista.append(("Mostrar classificação", lambda: sistema.mostrar_classificacao(campeonato)))
 
-#     print("\n===== ENCERRANDO CAMPEONATO =====")
+        if _formato_tem_mata_mata(campeonato) and _em_andamento(campeonato):
+            lista.append(("Mata-mata", lambda: submenu_mata_mata(sistema, campeonato)))
 
-#     campeonato.encerrar_campeonato()
-#     print("Status:", campeonato.status)
+        lista.append(("Formato e próximo passo", lambda: mostrar_formato(campeonato)))
 
+        if _nao_iniciado(campeonato):
+            lista.append(("Iniciar campeonato", lambda: (sistema.iniciar_campeonato(campeonato), print("Campeonato iniciado!"))))
+        elif _em_andamento(campeonato):
+            lista.append(("Encerrar campeonato", lambda: (sistema.encerrar_campeonato(campeonato), print("Campeonato encerrado."))))
 
-# if __name__ == "__main__":
-#     main()
+        return lista
 
-# def main():
-#     print("===== TESTE ESTATÍSTICAS DE PARTIDA =====")
+    def cabecalho():
+        return f"{campeonato}\nPróximo passo: {proximo_passo(campeonato)}\n"
 
-#     gremio = EquipeFutebol("Grêmio")
-#     inter = EquipeFutebol("Internacional")
+    _rodar_menu("GERENCIAR CAMPEONATO", opcoes, cabecalho)
 
-#     partida = PartidaFutebol(gremio, inter)
-#     partida.registrar_resultado(3, 1)
 
-#     estatisticas_gremio = EstatisticasEquipeFutebol(
-#         gremio, 3, 58, 14, 12, 2, 0
-#     )
+def acessar_campeonato(sistema):
+    campeonatos = sistema.campeonatos
+    if not campeonatos:
+        print("Nenhum campeonato cadastrado.")
+        return
 
-#     estatisticas_inter = EstatisticasEquipeFutebol(
-#         inter, 1, 42, 8, 16, 3, 1
-#     )
+    sistema.listar_campeonatos()
+    escolha = ler_opcao(
+        "Selecione o campeonato (0 para voltar): ", 0, len(campeonatos)
+    )
+    if escolha != 0:
+        menu_campeonato(sistema, campeonatos[escolha - 1])
 
-#     print("\n", partida)
 
-#     print("\n--- ESTATÍSTICAS DO GRÊMIO ---")
-#     print(estatisticas_gremio.mostrar_estatisticas())
+def menu_principal():
+    sistema = SistemaCampeonatos()
 
-#     print("\n--- ESTATÍSTICAS DO INTERNACIONAL ---")
-#     print(estatisticas_inter.mostrar_estatisticas())
+    while True:
+        print("\n========== SISTEMA DE CAMPEONATOS ==========")
+        print("1 - Criar campeonato")
+        print("2 - Listar campeonatos")
+        print("3 - Acessar campeonato")
+        print("0 - Sair")
 
+        opcao = ler_opcao("Escolha: ", 0, 3)
 
-# if __name__ == "__main__":
-#     main()
+        if opcao == 1:
+            criar_campeonato(sistema)
+        elif opcao == 2:
+            sistema.listar_campeonatos()
+        elif opcao == 3:
+            acessar_campeonato(sistema)
+        elif opcao == 0:
+            print("Encerrando o sistema...")
+            break
 
-# def main():
 
-#     print("===== TESTE PARTIDA FUTEBOL =====")
-
-#     gremio = EquipeFutebol("Grêmio")
-#     inter = EquipeFutebol("Internacional")
-
-#     partida_futebol = PartidaFutebol(gremio, inter)
-
-#     partida_futebol.registrar_resultado(2, 2)
-
-#     print(partida_futebol)
-
-#     print("Vencedor:", partida_futebol.vencedor())
-#     print("Perdedor:", partida_futebol.perdedor())
-
-
-#     print("\n===== TESTE PARTIDA BASQUETE =====")
-
-#     lakers = EquipeBasquete("Los Angeles Lakers")
-#     bulls = EquipeBasquete("Chicago Bulls")
-
-#     partida_basquete = PartidaBasquete(lakers, bulls)
-
-#     try:
-#         partida_basquete.registrar_resultado(100, 100)
-#     except ValueError as erro:
-#         print("Erro:", erro)
-
-#     partida_basquete.registrar_resultado(112, 108)
-
-#     print(partida_basquete)
-
-#     print("Vencedor:", partida_basquete.vencedor().nome)
-#     print("Perdedor:", partida_basquete.perdedor().nome)
-
-
-# if __name__ == "__main__":
-#     main()
-
-# def main():
-#     equipe1 = EquipeFutebol("Grêmio")
-#     equipe2 = EquipeFutebol("Internacional")
-
-#     jogador1 = JogadorFutebol("Suárez", 9, "Atacante", "Direito", 80)
-#     jogador2 = JogadorFutebol("Alan Patrick", 10, "Meio-campo", "Direito", 72)
-
-#     equipe1.adicionar_jogador(jogador1)
-#     equipe2.adicionar_jogador(jogador2)
-
-#     partida = Partida(equipe1, equipe2)
-
-#     print("=== PARTIDA ===")
-#     print(partida)
-
-#     print("\n=== REGISTRANDO RESULTADO ===")
-#     partida.registrar_resultado(3, 1)
-
-#     print(partida)
-
-#     print("\n=== RESULTADO FINAL ===")
-#     vencedor = partida.vencedor()
-#     perdedor = partida.perdedor()
-
-#     print(f"Vencedor: {vencedor.nome}")
-#     print(f"Perdedor: {perdedor.nome}")
-
-#     print("\n=== TESTANDO EMPATE ===")
-#     partida.registrar_resultado(2, 2)
-
-#     print(partida)
-
-#     vencedor = partida.vencedor()
-#     perdedor = partida.perdedor()
-
-#     print(f"Vencedor: {vencedor.nome if vencedor else 'Nenhum'}")
-#     print(f"Perdedor: {perdedor.nome if perdedor else 'Nenhum'}")
-
-
-# if __name__ == "__main__":
-#     main()
-
-# def main():
-#     partida = Partida(equipe1, equipe2)
-
-#     print(partida)
-
-#     partida.registrar_resultado(3, 1)
-
-#     print(partida)
-
-#     vencedor = vencedor()
-#     perdedor = perdedor()
-    
-#     equipe = EquipeFutebol("Grêmio")
-#     equipe2 = EquipeBasquete("Desunião")
-
-#     jogador1 = JogadorFutebol("Suárez", 9, "Atacante", 80, "Direito")
-#     jogador2 = JogadorBasquete("LeBron James", 23, "Ala", 2.06, 113)
-
-#     print("Teste 1 - Adicionando jogadores:")
-#     equipe.adicionar_jogador(jogador1)
-#     equipe.listar_jogadores()
-#     equipe2.adicionar_jogador(jogador2)
-
-#     print("Teste 2 - Tentando adicionar jogador de basquete:")
-#     try:
-#         equipe.adicionar_jogador(jogador2)
-#     except TypeError as erro:
-#         print(f"Erro capturado: {erro}")
-
-#     print(equipe)
-#     print(equipe2)
-
-# if __name__ == "__main__":
-#     main()
-
-# class SistemaDeCampeonatos:
-
-#     def __init__(self):
-#         self.campeonatos = []
-
-#     def menu_principal(self):
-#         while True:
-#             print("\nGERENCIADOR DE CAMPEONATOS")
-#             print("1 - Criar campeonato")
-#             print("2 - Listar campeonatos")
-#             print("3 - Gerenciar campeonatos")
-#             print("4 - Sair")
-
-#             opcao = input("\nEscolha uma opção: ")
-
-#             if opcao == "1":
-#                 print("\nCriar campeonato")
-
-#             elif opcao == "2":
-#                 print("\nListar campeonatos")
-
-#             elif opcao == "3":
-#                 print("\nGerenciar campeonatos")
-
-#             elif opcao == "4":
-#                 print("\nEncerrando...")
-#                 break
-
-#             else:
-#                 print("\nOpção inválida!")
-
-
-# def main():
-#     sistema = SistemaDeCampeonatos()
-#     sistema.menu_principal()
-
-
-# if __name__ == "__main__":
-#     main()
+if __name__ == "__main__":
+    menu_principal()

@@ -237,3 +237,26 @@ class ClassificacaoMataMata(Classificacao):
 
         else:
             raise ValueError("Não foi possível definir o campeão.")
+
+    def atualizar_tabela(self):
+        return None
+
+    def mostrar_classificacao(self):
+        print("\nMATA-MATA -", self.campeonato.nome)
+
+        if not self._confrontos:
+            print("Os confrontos ainda não foram gerados.")
+            return
+
+        for fase, confrontos in enumerate(self._confrontos, start=1):
+            print(f"\nFASE {fase}")
+
+            for confronto in confrontos:
+                vencedor = confronto["vencedor"].nome if confronto["vencedor"] else "Pendente"
+                print(
+                    f"{confronto['equipe1'].nome} x "
+                    f"{confronto['equipe2'].nome} | Vencedor: {vencedor}"
+                )
+
+        if self._campeao is not None:
+            print("\nCampeão:", self._campeao.nome)
