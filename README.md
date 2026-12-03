@@ -24,20 +24,35 @@ Durante o projeto precisei relembrar os conceitos vistos ao longo do semestre pa
 Classe | Responsabilidade
 
 Campeonato	| Gerencia o campeonato, equipes, partidas, grupos e fases.
+
 Equipe | Representa uma equipe esportiva.
+
 EquipeFutebol | Especialização de equipe de futebol.
+
 EquipeBasquete | Especialização de equipe de basquete.
+
 Jogador | Representa um jogador.
+
 JogadorFutebol | Representa um jogador de futebol.
+
 JogadorBasquete	| Representa um jogador de basquete.
+
 Partida	Representa | uma partida esportiva.
+
 PartidaFutebol	| Implementa as regras de uma partida de futebol.
+
 PartidaBasquete	| Implementa as regras de uma partida de basquete.
+
 FabricaPartida	| Cria partidas conforme a modalidade.
+
 Classificacao	| Define a estrutura básica das classificações.
+
 ClassificacaoBasquete |	Calcula a classificação do basquete.
+
 ClassificacaoPontosCorridos	| Calcula a classificação por pontos corridos.
+
 ClassificacaoFaseGrupos | Gerencia a classificação e os classificados dos grupos.
+
 ClassificacaoMataMata | Gerencia confrontos eliminatórios e definição do campeão.
 
 ---
