@@ -40,7 +40,6 @@ ClassificacaoPontosCorridos	| Calcula a classificação por pontos corridos.
 ClassificacaoFaseGrupos | Gerencia a classificação e os classificados dos grupos.
 ClassificacaoMataMata | Gerencia confrontos eliminatórios e definição do campeão.
 
-Acabei deixando todas as classes criadas dentro de model/, mas depois que finalizei elas percebi como seria melhor ter separado elas para ficar mais fácil de identificar.
 ---
 
 # Pilares
@@ -53,6 +52,7 @@ Polimorfismo: Classes diferentes sobrepõem o método da outra, um método que i
 
 # Padrões de projetos
 Factory: FabricaPartida.py para criar partidas de acordo com o esporte do campeonato.
+
 Facade: SistemaCampeonatos.py é a fachada, funciona como porta de entrada para utilizar o sistema.
 
 ---
