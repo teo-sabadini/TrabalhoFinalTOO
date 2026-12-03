@@ -6,13 +6,10 @@ Trabalho final para disciplina de Tecnologia orientada ao objeto, o objetivo do 
 ---
 
 # Declaração de uso de IA
-Nesse projeto utilizei o chat GPT, modelo GPT-6, da OpenAI para ajudar a desenvolver algumas classes, mas principalemnte para organizar a estrutura do código.
+Nesse projeto utilizei o chat GPT, modelo GPT-6, da OpenAI para ajudar a desenvolver algumas classes, ajudar a desenvolver o menu, mas principalemnte para organizar a estrutura do código.
 
 ---
 
-<<<<<<< HEAD
-# Explicação e dificuldades encontradas
-=======
 # Dificuldades encontradas
 Durante o projeto encontrei algumas dificuldades, como a quantidade de classes aumentando cada vez que o código fica mais específico, deixando o código difícil de entender, a ponto de repetir o nome de uma classe e perceber após certo tempo; além disso, outra dificuldade encontrada era lembrar de  conceitos importantes sobre o tema que era relevante adicionar ao projeto, o que fazia com que tivesse que mudar coisas que eu já havia definido.
 
@@ -64,4 +61,3 @@ Facade: SistemaCampeonatos.py é a fachada, funciona como porta de entrada para 
 Baixar pyhton 3;
 Baixar o arquivo;
 Testes de funcionamento;
->>>>>>> Versão1
